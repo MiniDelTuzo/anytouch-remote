@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="760" viewBox="0 0 420 760">
+<rect width="420" height="760" rx="36" fill="#0b1220"/>
+<text x="36" y="64" font-family="sans-serif" font-size="28" font-weight="800" fill="#e8eef7">AnyTouch <tspan fill="#38bdf8">Remote</tspan></text>
+<rect x="252" y="38" width="132" height="34" rx="17" fill="#052e22"/>
+<text x="318" y="60" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="700" fill="#34d399">● Conectado</text>
+<rect x="36" y="96" width="348" height="400" rx="22" fill="#0f1b30" stroke="#1e3a5f"/>
+<text x="210" y="270" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="800" fill="#c7d6ea">Touchpad</text>
+<text x="210" y="304" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#7d90ad">1 dedo: mover · toque: clic</text>
+<text x="210" y="330" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#7d90ad">mantén y mueve: arrastrar en vivo</text>
+<circle cx="210" cy="390" r="30" fill="rgba(56,189,248,.16)" stroke="#38bdf8" stroke-width="3"/>
+<g font-family="sans-serif" font-size="16" font-weight="700">
+<rect x="36" y="516" width="80" height="52" rx="14" fill="#12233c" stroke="#24405f"/><text x="76" y="549" text-anchor="middle" fill="#e8eef7">Atrás</text>
+<rect x="126" y="516" width="80" height="52" rx="14" fill="#0284c7"/><text x="166" y="549" text-anchor="middle" fill="#fff">Clic</text>
+<rect x="216" y="516" width="80" height="52" rx="14" fill="#12233c" stroke="#24405f"/><text x="256" y="549" text-anchor="middle" fill="#e8eef7">Largo</text>
+<rect x="306" y="516" width="80" height="52" rx="14" fill="#12233c" stroke="#24405f"/><text x="346" y="549" text-anchor="middle" fill="#e8eef7">Inicio</text>
+<rect x="36" y="620" width="110" height="52" rx="14" fill="#0284c7"/><text x="91" y="653" text-anchor="middle" fill="#fff">Touchpad</text>
+<rect x="156" y="620" width="110" height="52" rx="14" fill="#0f1b30" stroke="#24405f"/><text x="211" y="653" text-anchor="middle" fill="#8fa5bf">Teclado</text>
+<rect x="276" y="620" width="110" height="52" rx="14" fill="#0f1b30" stroke="#24405f"/><text x="331" y="653" text-anchor="middle" fill="#8fa5bf">Multimedia</text>
+</g>
+</svg>

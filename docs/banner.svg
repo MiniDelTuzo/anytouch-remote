@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="360" viewBox="0 0 1280 360" role="img" aria-label="AnyTouch Remote">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="0.55" stop-color="#0f2a4a"/>
+      <stop offset="1" stop-color="#075985"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="360" fill="url(#bg)"/>
+  <circle cx="1120" cy="-40" r="220" fill="#38bdf8" opacity="0.14"/>
+  <circle cx="980" cy="390" r="180" fill="#34d399" opacity="0.12"/>
+  <!-- Tablet -->
+  <g transform="translate(880 58)">
+    <rect x="0" y="0" width="300" height="244" rx="26" fill="#0f1b30" stroke="#38bdf8" stroke-width="3"/>
+    <rect x="22" y="24" width="256" height="160" rx="14" fill="#12263f"/>
+    <path d="M96 58 L96 142 L122 118 L140 156 L158 148 L140 112 L176 112 Z" fill="#ffffff" stroke="#082f49" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="98" cy="60" r="30" fill="none" stroke="#f59e0b" stroke-width="5" opacity="0.9"/>
+    <rect x="22" y="202" width="256" height="18" rx="9" fill="url(#accent)"/>
+  </g>
+  <!-- Phone -->
+  <g transform="translate(790 150)">
+    <rect x="0" y="0" width="104" height="190" rx="22" fill="#111827" stroke="#e8eef7" stroke-width="3"/>
+    <rect x="12" y="24" width="80" height="118" rx="12" fill="#1e3a5f"/>
+    <circle cx="52" cy="82" r="17" fill="#38bdf8" opacity="0.9"/>
+    <rect x="32" y="156" width="40" height="8" rx="4" fill="#64748b"/>
+  </g>
+  <text x="72" y="132" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="76" font-weight="800" fill="#ffffff">AnyTouch <tspan fill="#38bdf8">Remote</tspan></text>
+  <text x="76" y="188" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="30" fill="#c7d6ea">Tu móvil como touchpad, teclado y mando</text>
+  <text x="76" y="228" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="30" fill="#c7d6ea">para tu tablet Android.</text>
+  <text x="76" y="284" font-family="Inter, Segoe UI, Helvetica, Arial, sans-serif" font-size="21" fill="#7dd3fc">Your phone as a touchpad, keyboard and remote · Local network only</text>
+</svg>
