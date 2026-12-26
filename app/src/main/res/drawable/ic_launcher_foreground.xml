@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Touchpad -->
+    <path
+        android:fillColor="#12233C"
+        android:strokeColor="#38BDF8"
+        android:strokeWidth="3"
+        android:pathData="M24,30 h60 a8,8 0 0 1 8,8 v34 a8,8 0 0 1 -8,8 h-60 a8,8 0 0 1 -8,-8 v-34 a8,8 0 0 1 8,-8 z"/>
+    <!-- Cursor -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#022036"
+        android:strokeWidth="2.5"
+        android:pathData="M44,38 L44,72 L54,63 L60,76 L67,73 L61,61 L74,61 z"/>
+</vector>
