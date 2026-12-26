@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AnyTouch Remote</string>
+    <string name="accessibility_description">Permite que AnyTouch Remote mueva el cursor y haga clics, gestos y escritura en la tablet cuando lo pides desde el panel de tu iPhone. Solo actúa con tus comandos y en tu red local.</string>
+</resources>
