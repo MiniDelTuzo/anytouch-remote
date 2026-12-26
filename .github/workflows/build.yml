@@ -1,0 +1,79 @@
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Test and build APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android platform and build tools
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - name: Run tests
+        run: bash ./test/run_tests.sh
+      - name: Build APK (development signing)
+        env:
+          OUT_APK: ${{ github.workspace }}/AnyTouch-Remote-${{ github.ref_name }}.apk
+        run: bash ./build.sh
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnyTouch-Remote-${{ github.ref_name }}
+          path: AnyTouch-Remote-${{ github.ref_name }}.apk
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    # A release-permission problem must not invalidate the verified build
+    # artifact above; the failure is still visible in this job's log.
+    continue-on-error: true
+    permissions:
+      contents: write
+    steps:
+      - name: Check out release notes
+        uses: actions/checkout@v4
+      - name: Download APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: AnyTouch-Remote-${{ github.ref_name }}
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK="AnyTouch-Remote-${{ github.ref_name }}.apk"
+          if gh release view "${{ github.ref_name }}" >/dev/null 2>&1; then
+            gh release upload "${{ github.ref_name }}" "$APK" --clobber
+          else
+            gh release create "${{ github.ref_name }}" "$APK" \
+              --title "AnyTouch Remote ${{ github.ref_name }}" \
+              --notes-file RELEASE_NOTES.md
+          fi
+
+# Signing note: CI generates a fresh development key for every run. That APK
+# is useful for testing, but it is not signed with a maintainer release key,
+# so it cannot be installed over an installation signed with a different key
+# without uninstalling first. See README.md ("Firma" / "Signing").
