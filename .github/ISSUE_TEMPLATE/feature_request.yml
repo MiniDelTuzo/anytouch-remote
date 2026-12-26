@@ -1,0 +1,35 @@
+name: Feature request
+description: Suggest an improvement for AnyTouch Remote
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the situation where the current version falls short.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: What should happen, step by step from the user's point of view?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any workaround you use today, if applicable.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Touchpad / cursor
+        - Keyboard
+        - Media controls
+        - Guided setup
+        - Privacy / security
+        - Other
