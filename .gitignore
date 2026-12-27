@@ -20,3 +20,7 @@ build/
 .idea/
 *.iml
 .vscode/
+
+# PC build output (exe/zip go to GitHub Releases, not the repo)
+pc/dist/
+*.exe

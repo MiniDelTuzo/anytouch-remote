@@ -1,16 +1,17 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="AnyTouch Remote — tu móvil como touchpad, teclado y mando para tu tablet Android" width="100%">
+  <img src="docs/banner.svg" alt="AnyTouch Remote — tu móvil como touchpad, teclado y mando para tu tablet Android y tu PC Windows" width="100%">
 </p>
 
 <p align="center">
   <a href="https://github.com/MiniDelTuzo/anytouch-remote/actions/workflows/build.yml"><img alt="Build" src="https://github.com/MiniDelTuzo/anytouch-remote/actions/workflows/build.yml/badge.svg"></a>
   <a href="https://github.com/MiniDelTuzo/anytouch-remote/releases"><img alt="Release" src="https://img.shields.io/github/v/release/MiniDelTuzo/anytouch-remote?label=release&color=0284c7"></a>
   <img alt="Android 8+" src="https://img.shields.io/badge/Android-8.0%2B-3ddc84?logo=android&logoColor=white">
+  <img alt="Windows 64 bits" src="https://img.shields.io/badge/Windows-64%20bits-0078d4?logo=windows&logoColor=white">
   <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-blue.svg"></a>
 </p>
 
 <p align="center">
-  <strong>Usa tu iPhone como touchpad, teclado y mando multimedia de tu tablet Android.</strong><br>
+  <strong>Usa tu iPhone como touchpad, teclado y mando multimedia de tu tablet Android o de tu PC Windows.</strong><br>
   Sin instalar nada en el iPhone, sin nube, sin cuentas y sin analítica: todo funciona en tu red local.
 </p>
 
@@ -21,26 +22,47 @@
 </p>
 
 > **English summary:** AnyTouch Remote turns your iPhone into a touchpad,
-> keyboard and media remote for an Android tablet. The tablet app serves a
-> local web panel; scan its QR code with the iPhone camera, enter the PIN in
-> Safari, and control the tablet — smooth cursor, live drag, typing and media
-> keys. No cloud, no accounts, local network only. App and panel in Spanish
-> and English. See [English](#english) below.
+> keyboard and media remote for an Android tablet **or a Windows PC**. The
+> tablet app / PC program serves a local web panel; scan its QR code with
+> the iPhone camera, enter the PIN in Safari, and control the device —
+> smooth cursor, live drag, typing (live, letter by letter, on PC) and media
+> keys. No cloud, no accounts, local network only. Spanish and English. See
+> [English](#english) below, and [pc/README.md](pc/README.md) for Windows.
 
-## Características
+## Dos versiones, misma idea
+
+| Plataforma | Qué instalas | Guía |
+| --- | --- | --- |
+| **Tablet Android** (8.0+) | APK en la tablet; en el iPhone no se instala nada | Esta página |
+| **PC Windows** (64 bits) | Un `.exe` portable, sin instalador ni administrador | [pc/README.md](pc/README.md) |
+
+En ambas: abres AnyTouch Remote en el dispositivo a controlar, escaneas el
+QR con el iPhone, escribes el PIN en Safari y controlas por tu Wi-Fi local.
+Al parar la app o cerrar el programa se apaga todo y nada se relanza solo.
+
+## Características (Android)
 
 | | |
 | --- | --- |
 | 🖱️ **Touchpad fluido** | Cursor que se desliza a ritmo de pantalla, clic, doble clic, clic largo, scroll con dos dedos y velocidad ajustable. |
 | ✋ **Arrastrar en vivo** | Mantén pulsado, espera a que agarre y mueve: el icono, texto o mapa sigue a tu dedo en directo, como tu dedo en la tablet. |
-| ⌨️ **Teclado** | Escribe desde el iPhone en el campo seleccionado de la tablet, con borrar, espacio, intro y pegar. |
+| ⌨️ **Teclado** | Escribe desde el iPhone en el campo seleccionado de la tablet, con borrar, espacio, intro y pegar. En PC el teclado es en vivo, letra a letra. |
 | 🎵 **Multimedia** | Play/pausa, anterior, siguiente, volumen y silencio. |
 | 📱 **Guía según tu dispositivo** | La app detecta marca y modelo y, la primera vez, te guía paso a paso con los menús exactos de tu fabricante. Después: abrir la app → escanear el QR → PIN → funcionar. |
 | 🌍 **Español e inglés** | App y panel según el idioma del sistema / navegador, con selector ES/EN en el panel. |
 | 🔒 **Local y privado** | Servidor en tu tablet, QR sin PIN, PIN de 6 dígitos regenerable. Nada sale a internet. |
 | ⏻ **Se apaga de verdad** | Al parar la app o forzar su cierre se apaga todo y nada se relanza solo. Solo vuelve al abrir AnyTouch Remote otra vez. |
 
-## Instalación (una sola vez)
+### Y en PC Windows
+
+Ratón real de Windows con arrastre en vivo, **teclado en vivo** (cada
+carácter aparece al momento, con autocorrector, dictado, acentos y emoji),
+atajos (Esc, flechas, copiar/pegar, Alt+Tab, tecla Windows) y multimedia.
+Un solo `.exe` portable: descárgalo de Releases, ábrelo, escanea el QR y a
+controlar. Guía completa, incluido el aviso de SmartScreen por no estar
+firmado todavía, en **[pc/README.md](pc/README.md)**.
+
+## Instalación en Android (una sola vez)
 
 1. Descarga el APK desde
    [Releases](https://github.com/MiniDelTuzo/anytouch-remote/releases)
@@ -85,7 +107,9 @@ Rutas por marca (el asistente muestra la tuya automáticamente):
 > marca esconde un ajuste en otro sitio, abre un *issue* con tu dispositivo
 > y la ruta correcta y lo añadimos a la guía.
 
-## Uso
+## Uso en Android
+
+En PC los gestos son equivalentes con ratón real; ver [pc/README.md](pc/README.md#uso).
 
 | Gesto / botón | Acción en la tablet |
 | --- | --- |
@@ -107,7 +131,8 @@ notificación, cerrar la app de recientes o forzar su cierre.
 
 ## Privacidad y seguridad
 
-- Solo red local (puerto 8765): el servidor vive en tu tablet; no hay nube,
+- Solo red local (puerto 8765 en Android, 8766 en PC): el servidor vive en
+  tu tablet o en tu PC; no hay nube,
   cuentas ni analítica, y nada sale a internet.
 - El QR contiene solo la URL, **nunca el PIN**. El PIN se teclea en el panel,
   se puede regenerar y tras 5 fallos se cierra la conexión.
@@ -131,6 +156,10 @@ notificación, cerrar la app de recientes o forzar su cierre.
   funcionar, pero la vía segura es la misma Wi-Fi.
 - La guía por marca cubre las rutas habituales de cada fabricante; no está
   verificada en todos los modelos y versiones.
+- En PC: el `.exe` no está firmado todavía (SmartScreen avisa la primera
+  vez), la pantalla de bloqueo y los avisos UAC no se pueden controlar, y
+  algunos juegos con anti-cheat pueden ignorar la entrada sintética. Ver
+  [pc/README.md](pc/README.md#limitaciones-honestas).
 
 ## Compilar desde el código
 
@@ -147,6 +176,12 @@ el repo: `build.sh` la descarga de Maven Central y verifica su SHA-256.
 Puedes apuntar a tu toolchain con `JAVA_HOME` y `ANDROID_SDK`/`ANDROID_HOME`,
 y la salida con `OUT_APK`.
 
+Para PC (Go 1.23+):
+
+```bash
+cd pc && ./build.sh   # tests Go + panel + exe Windows + zip en pc/dist/
+```
+
 ### Firma
 
 Si no hay keystore + `signing.properties`, el script genera una clave local
@@ -155,19 +190,21 @@ encima de una versión anterior sin desinstalar, así que para publicar
 actualizaciones conserva siempre tu keystore de release (nunca lo subas al
 repo: ya está en `.gitignore`).
 
-El workflow de GitHub Actions compila y prueba en cada push/PR y, en tags
-`v*`, publica una Release con el APK. **Ese APK de CI se firma con una clave
-de desarrollo generada en CI**, no con una clave personal de release: sirve
-para probar, pero no para actualizar encima de una instalación firmada con
-otra clave sin desinstalar antes.
+El workflow de GitHub Actions prueba y compila Android y PC en cada push/PR
+y, en tags `v*`, publica una Release con el APK y el zip de PC. **Ese APK de
+CI se firma con una clave de desarrollo generada en CI**, no con una clave
+personal de release: sirve para probar, pero no para actualizar encima de
+una instalación firmada con otra clave sin desinstalar antes. **El `.exe` de
+PC no está firmado**, así que SmartScreen avisará la primera vez
+(«Más información» → «Ejecutar de todas formas»).
 
 ## Roadmap
 
 - [ ] Scroll suave con inercia y zoom con dos dedos
 - [ ] Copiar y pegar entre el iPhone y la tablet
 - [ ] Botones rápidos (captura, brillo, bloquear, apps favoritas)
-- [ ] Teclado en vivo, letra a letra
-- [ ] Versión para PC
+- [ ] Teclado en vivo en Android, letra a letra (en PC ya lo es)
+- [ ] Firmar el `.exe` de PC para quitar el aviso de SmartScreen
 
 ## Contribuir
 
@@ -179,7 +216,10 @@ Android y la ruta exacta de los ajustes. Lee
 ## English
 
 AnyTouch Remote turns your iPhone into a touchpad, keyboard and media remote
-for an Android tablet. Install the APK on the tablet, open it, and follow the
+for an Android tablet or a Windows PC (see [pc/README.md](pc/README.md);
+the PC build is a portable unsigned `.exe` with a live, letter-by-letter
+keyboard, so SmartScreen warns on first run). On Android, install the APK
+on the tablet, open it, and follow the
 one-time guided setup (the app detects your device brand and shows the exact
 menus: restricted settings on Android 13+, accessibility, and display over
 other apps — Android does not let sideloaded apps enable these by themselves).
@@ -189,7 +229,8 @@ drag, typing, media keys. No cloud, no accounts, no analytics. Stopping or
 force-closing the app turns everything off; it only runs again when you open
 it. Build with `./build.sh` (JDK 17 + Android SDK 34; the ZXing dependency is
 downloaded from Maven Central and hash-verified), test with
-`./test/run_tests.sh`. CI/release APKs are development-signed; see
+`./test/run_tests.sh`; build the PC version with `cd pc && ./build.sh`.
+CI/release APKs are development-signed and the PC exe is unsigned; see
 [Firma](#firma).
 
 ## Licencia
