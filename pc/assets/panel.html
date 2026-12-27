@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>AnyTouch Remote</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin:0; padding:0; height:100%; overscroll-behavior:none; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background:#0b1220; color:#e8eef7; overflow:hidden;
+    -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  #app { display:flex; flex-direction:column; height:100%; max-width:640px; margin:0 auto; padding:10px 12px 8px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:2px 2px 8px; }
+  .brand { font-size:19px; font-weight:800; letter-spacing:.2px; }
+  .brand span { color:#38bdf8; }
+  #status { font-size:12px; font-weight:700; padding:5px 10px; border-radius:999px; background:#1e293b; color:#94a3b8; white-space:nowrap; }
+  #status.ok { background:#052e22; color:#34d399; }
+  #status.bad { background:#3b0a12; color:#fb7185; }
+  .view { flex:1; display:none; flex-direction:column; min-height:0; }
+  .view.active { display:flex; }
+
+  /* PIN */
+  #pinView { align-items:center; justify-content:center; text-align:center; gap:14px; }
+  #pinView p { color:#94a3b8; margin:0; font-size:15px; line-height:1.45; max-width:300px; }
+  #pinInput {
+    width:220px; font-size:34px; font-weight:800; letter-spacing:10px; text-align:center;
+    padding:12px 6px 12px 16px; border-radius:16px; border:2px solid #1e3a5f;
+    background:#0f1b30; color:#fff; outline:none;
+  }
+  #pinInput:focus { border-color:#38bdf8; }
+  #pinError { color:#fb7185; font-size:14px; font-weight:700; min-height:18px; }
+
+  /* Touchpad */
+  #pad {
+    flex:1; min-height:180px; position:relative; border-radius:20px;
+    background: radial-gradient(120% 120% at 50% 0%, #16263f 0%, #0f1b30 60%, #0c1626 100%);
+    border:1px solid #1e3a5f; touch-action:none; overflow:hidden;
+  }
+  #pad.dragging { border-color:#f59e0b; box-shadow: inset 0 0 0 2px rgba(245,158,11,.45); }
+  #padHint {
+    position:absolute; inset:0; display:flex; flex-direction:column; gap:6px;
+    align-items:center; justify-content:center; color:#7d90ad; font-size:14px;
+    text-align:center; padding:20px; pointer-events:none; line-height:1.5;
+  }
+  #padHint b { color:#c7d6ea; font-size:16px; }
+  #finger {
+    position:absolute; width:54px; height:54px; border-radius:50%;
+    border:2px solid rgba(56,189,248,.9); background:rgba(56,189,248,.14);
+    transform:translate(-50%,-50%); pointer-events:none; display:none;
+  }
+  .row { display:flex; gap:8px; margin-top:8px; }
+  button {
+    flex:1; appearance:none; border:1px solid #24405f; background:#12233c; color:#e8eef7;
+    font-size:15px; font-weight:700; padding:13px 6px; border-radius:14px; cursor:pointer;
+    touch-action:manipulation;
+  }
+  button:active { background:#1d3a5f; transform:scale(.98); }
+  button.primary { background:#0284c7; border-color:#0284c7; color:#fff; }
+  button.primary:active { background:#0369a1; }
+  button.warn { border-color:#7c4a03; }
+  button .sub { display:block; font-size:11px; font-weight:600; color:#8fb3d9; margin-top:2px; }
+  .sens { display:flex; align-items:center; gap:10px; margin-top:10px; font-size:13px; color:#94a3b8; font-weight:700; }
+  .sens input { flex:1; accent-color:#38bdf8; height:28px; }
+
+  /* Teclado en vivo */
+  .liveBadge { text-align:center; font-size:12px; font-weight:800; letter-spacing:.4px;
+    color:#34d399; background:#052e22; border-radius:999px; padding:7px 10px; margin-bottom:8px; }
+  #kbLive {
+    width:100%; flex:1; max-height:300px; min-height:100px; resize:none; font-size:19px; line-height:1.45;
+    border-radius:16px; border:2px solid #065f46; background:#0f1b30; color:#fff;
+    padding:12px; outline:none; -webkit-user-select:text; user-select:text;
+  }
+  #kbLive:focus { border-color:#34d399; }
+  #pasteBox { margin-top:10px; color:#94a3b8; font-size:14px; font-weight:700; }
+  #pasteBox summary { padding:6px 2px; cursor:pointer; }
+  #kbText {
+    width:100%; height:90px; resize:none; font-size:16px; line-height:1.4; margin-top:6px;
+    border-radius:16px; border:2px solid #1e3a5f; background:#0f1b30; color:#fff;
+    padding:12px; outline:none; -webkit-user-select:text; user-select:text;
+  }
+  #kbText:focus { border-color:#38bdf8; }
+  #kbView { overflow-y:auto; }
+  .note { color:#7d90ad; font-size:13px; line-height:1.5; margin:10px 2px 0; }
+
+  #mediaView { justify-content:center; padding-bottom:40px; }
+  /* Multimedia */
+  .mediaGrid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:6px; }
+  .mediaGrid button { padding:22px 4px; font-size:26px; border-radius:18px; }
+  .mediaGrid button .sub { font-size:12px; margin-top:4px; }
+  .volGrid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-top:10px; }
+  .volGrid button { padding:18px 4px; font-size:17px; border-radius:18px; }
+
+  /* Tabs */
+  nav { display:flex; gap:8px; margin-top:10px; }
+  nav button { padding:12px 4px; font-size:14px; background:#0f1b30; color:#8fa5bf; }
+  nav button.active { background:#0284c7; border-color:#0284c7; color:#fff; }
+
+  #toast {
+    position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom)); transform:translateX(-50%) translateY(16px);
+    background:#111f36; border:1px solid #2b4a73; color:#e8eef7; font-size:14px; font-weight:700;
+    padding:10px 16px; border-radius:999px; opacity:0; pointer-events:none; transition:.25s;
+    max-width:92vw; text-align:center; z-index:50;
+  }
+  #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  #toast.err { border-color:#9f1239; color:#fecdd3; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">AnyTouch <span>Remote</span></div>
+    <div id="status">Sin conectar</div>
+  </header>
+
+  <!-- PIN -->
+  <section id="pinView" class="view active">
+    <div style="font-size:44px">🖱️</div>
+    <p>Escribe el <b style="color:#e8eef7">PIN de 6 dígitos</b> que muestra AnyTouch Remote en la pantalla de tu PC.</p>
+    <input id="pinInput" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······">
+    <div id="pinError"></div>
+    <button id="pinBtn" class="primary" style="flex:none;width:220px;padding:15px">Conectar</button>
+  </section>
+
+  <!-- TOUCHPAD -->
+  <section id="padView" class="view">
+    <div id="pad">
+      <div id="padHint">
+        <b>Touchpad</b>
+        <span>1 dedo: mover cursor · toque: clic<br>
+        doble toque: doble clic · 2 dedos: scroll<br>
+        mantén pulsado y mueve: arrastrar en vivo<br>2 dedos: scroll · toque con 2 dedos: clic derecho</span>
+      </div>
+      <div id="finger"></div>
+    </div>
+    <div class="row">
+      <button data-cmd="browser_back">← Atrás</button>
+      <button data-cmd="click" class="primary">Clic</button>
+      <button data-cmd="right_click" class="warn">Clic derecho</button>
+      <button data-cmd="browser_forward">Adelante →</button>
+    </div>
+    <div class="row">
+      <button data-cmd="key_alt_tab">Alt+Tab</button>
+      <button data-cmd="key_win">⊞ Windows</button>
+      <button data-cmd="key_esc">Esc</button>
+      <button id="fsBtn" style="display:none">Pantalla completa</button>
+    </div>
+    <div class="sens"><span>Velocidad</span><input id="sens" type="range" min="0.6" max="3.2" step="0.1" value="1.6"><span id="sensVal">1.6×</span></div>
+  </section>
+
+  <!-- TECLADO EN VIVO -->
+  <section id="kbView" class="view">
+    <div class="liveBadge">● EN VIVO — lo que escribas sale al momento en el PC</div>
+    <textarea id="kbLive" placeholder="Toca aquí y escribe… cada letra aparece al momento en el PC, sin pulsar Enviar." autocomplete="off" autocapitalize="sentences"></textarea>
+    <div class="row">
+      <button data-cmd="key_backspace">⌫ Borrar</button>
+      <button data-cmd="key_space">Espacio</button>
+      <button data-cmd="key_enter">Intro ⏎</button>
+      <button data-cmd="key_tab">Tab ⇥</button>
+    </div>
+    <div class="row">
+      <button data-cmd="key_esc">Esc</button>
+      <button data-cmd="key_left">←</button>
+      <button data-cmd="key_up">↑</button>
+      <button data-cmd="key_down">↓</button>
+      <button data-cmd="key_right">→</button>
+    </div>
+    <div class="row">
+      <button data-cmd="key_copy">Copiar</button>
+      <button data-cmd="key_cut">Cortar</button>
+      <button data-cmd="key_paste">Pegar</button>
+      <button data-cmd="key_select_all">Todo</button>
+    </div>
+    <div class="row">
+      <button data-cmd="key_alt_tab">Alt+Tab</button>
+      <button data-cmd="key_win">⊞ Windows</button>
+      <button data-cmd="key_undo">Deshacer</button>
+    </div>
+    <details id="pasteBox">
+      <summary>Pegar un texto largo de golpe</summary>
+      <textarea id="kbText" placeholder="Pega aquí un texto largo y pulsa Enviar texto."></textarea>
+      <div class="row">
+        <button id="sendText" class="primary" style="flex:2">Enviar texto</button>
+        <button id="clearText">Limpiar</button>
+      </div>
+    </details>
+    <p class="note">Pon el cursor en el PC donde quieras escribir (buscador, documento, chat…) y escribe aquí: sale en vivo, con acentos, emoji, autocorrector y dictado.</p>
+  </section>
+
+  <!-- MULTIMEDIA -->
+  <section id="mediaView" class="view">
+    <div class="mediaGrid">
+      <button data-cmd="media_prev">⏮<span class="sub">Anterior</span></button>
+      <button data-cmd="media_play" class="primary">⏯<span class="sub">Play / Pausa</span></button>
+      <button data-cmd="media_next">⏭<span class="sub">Siguiente</span></button>
+    </div>
+    <div class="volGrid">
+      <button data-cmd="vol_down">🔉 Vol −</button>
+      <button data-cmd="mute">🔇 Silencio</button>
+      <button data-cmd="vol_up">🔊 Vol +</button>
+    </div>
+    <p class="note">Controla la música o el vídeo que suene en el PC y su volumen.</p>
+  </section>
+
+  <nav id="tabs" style="display:none">
+    <button data-view="padView" class="active">🖱️ Touchpad</button>
+    <button data-view="kbView">⌨️ Teclado</button>
+    <button data-view="mediaView">🎵 Multimedia</button>
+  </nav>
+</div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+var ws = null, authed = false, pin = sessionStorage.getItem("buzoPin") || "";
+var reconnectTimer = null, manualClose = false;
+var statusEl = document.getElementById("status");
+var toastEl = document.getElementById("toast"), toastTimer = null;
+
+function toast(msg, err) {
+  toastEl.textContent = msg;
+  toastEl.className = "show" + (err ? " err" : "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.className = ""; }, 2600);
+}
+function setStatus(txt, cls) { statusEl.textContent = txt; statusEl.className = cls || ""; }
+
+function connect() {
+  clearTimeout(reconnectTimer);
+  var proto = location.protocol === "https:" ? "wss://" : "ws://";
+  setStatus("Conectando…", "");
+  try { ws = new WebSocket(proto + location.host + "/ws"); }
+  catch (e) { scheduleReconnect(); return; }
+  ws.onopen = function() {
+    if (pin) sendRaw({t:"auth", pin:pin});
+    else setStatus("Escribe el PIN", "");
+  };
+  ws.onmessage = function(ev) {
+    var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    if (m.t === "auth_ok") {
+      authed = true;
+      sessionStorage.setItem("buzoPin", pin);
+      document.getElementById("pinError").textContent = "";
+      showMain();
+      setStatus("● Conectado al PC", "ok"); flushKbQueue();;
+    } else if (m.t === "auth_fail") {
+      authed = false; pin = ""; sessionStorage.removeItem("buzoPin");
+      document.getElementById("pinError").textContent = "PIN incorrecto. Míralo en la pantalla del PC.";
+      showPin();
+      setStatus("PIN incorrecto", "bad");
+    } else if (m.t === "auth_required") {
+      showPin(); setStatus("Escribe el PIN", "");
+    } else if (m.t === "result") {
+      if (m.msg) toast(m.msg, !m.ok);
+    }
+  };
+  ws.onclose = function() {
+    var was = authed; authed = false;
+    setStatus("Desconectado", "bad");
+    if (!manualClose) scheduleReconnect();
+  };
+  ws.onerror = function() { try { ws.close(); } catch (e) {} };
+}
+function scheduleReconnect() {
+  clearTimeout(reconnectTimer);
+  reconnectTimer = setTimeout(connect, 1500);
+}
+function sendRaw(obj) {
+  if (ws && ws.readyState === 1) { ws.send(JSON.stringify(obj)); return true; }
+  return false;
+}
+function cmd(type, extra) {
+  if (!authed) { toast("Sin conexión con el PC", true); return false; }
+  var o = {t:type};
+  if (extra) for (var k in extra) o[k] = extra[k];
+  return sendRaw(o);
+}
+
+function showPin() {
+  document.getElementById("pinView").classList.add("active");
+  ["padView","kbView","mediaView"].forEach(function(id){ document.getElementById(id).classList.remove("active"); });
+  document.getElementById("tabs").style.display = "none";
+}
+function showMain() {
+  document.getElementById("pinView").classList.remove("active");
+  document.getElementById("tabs").style.display = "flex";
+  var active = document.querySelector("nav button.active");
+  switchView(active ? active.getAttribute("data-view") : "padView");
+}
+function switchView(id) {
+  ["padView","kbView","mediaView"].forEach(function(v){
+    document.getElementById(v).classList.toggle("active", v === id);
+  });
+  document.querySelectorAll("nav button").forEach(function(b){
+    b.classList.toggle("active", b.getAttribute("data-view") === id);
+  });
+}
+document.querySelectorAll("nav button").forEach(function(b){
+  b.addEventListener("click", function(){ switchView(b.getAttribute("data-view")); });
+});
+
+/* PIN */
+var pinInput = document.getElementById("pinInput");
+pinInput.addEventListener("input", function(){
+  pinInput.value = pinInput.value.replace(/[^0-9]/g, "").slice(0, 6);
+  if (pinInput.value.length === 6) tryPin();
+});
+document.getElementById("pinBtn").addEventListener("click", tryPin);
+function tryPin() {
+  pin = pinInput.value.trim();
+  if (pin.length !== 6) {
+    document.getElementById("pinError").textContent = "El PIN tiene 6 dígitos.";
+    return;
+  }
+  if (ws && ws.readyState === 1) sendRaw({t:"auth", pin:pin});
+  else connect();
+}
+
+/* Botones de comando */
+document.querySelectorAll("[data-cmd]").forEach(function(b){
+  b.addEventListener("click", function(){ flushMove(); cmd(b.getAttribute("data-cmd")); });
+});
+document.getElementById("sendText").addEventListener("click", function(){
+  var ta = document.getElementById("kbText");
+  if (!ta.value) { toast("Escribe algo primero", true); return; }
+  cmd("text", {text: ta.value});
+});
+document.getElementById("clearText").addEventListener("click", function(){
+  document.getElementById("kbText").value = "";
+});
+
+/* ---- Teclado EN VIVO ----
+   El campo es un espejo de lo último escrito. En cada cambio se calcula
+   el diff (prefijo/sufijo común, por puntos de código para no partir
+   emoji) y se manda {del: N, text: "…"}: el PC borra N caracteres e
+   inserta el texto, en orden. Así funcionan autocorrector (sustituye la
+   palabra), dictado (inserta de golpe), acentos y emoji. */
+var kbLive = document.getElementById("kbLive");
+var kbLast = "", kbComposing = false, kbQueue = [];
+
+function diffEdit(oldStr, newStr) {
+  var a = Array.from(oldStr), b = Array.from(newStr);
+  var start = 0;
+  while (start < a.length && start < b.length && a[start] === b[start]) start++;
+  var endA = a.length, endB = b.length;
+  while (endA > start && endB > start && a[endA - 1] === b[endB - 1]) { endA--; endB--; }
+  return { del: endA - start, text: b.slice(start, endB).join("") };
+}
+function sendKbEdit(edit) {
+  if (!edit.del && !edit.text) return;
+  if (!authed || !cmd("kb_edit", edit)) kbQueue.push(edit);
+}
+function flushKbQueue() {
+  var q = kbQueue; kbQueue = [];
+  q.forEach(function(edit){ if (!cmd("kb_edit", edit)) kbQueue.push(edit); });
+}
+function processKbLive() {
+  var v = kbLive.value;
+  if (v === kbLast) return;
+  var edit = diffEdit(kbLast, v);
+  kbLast = v;
+  sendKbEdit(edit);
+  /* Espejo corto: al cerrar frase con mucho texto, se limpia el campo
+     (el PC conserva lo escrito; borrar sigue funcionando con la tecla). */
+  if (v.length > 140 && /[ \n]$/.test(v)) {
+    kbLive.value = "";
+    kbLast = "";
+  }
+}
+kbLive.addEventListener("input", function(){ if (!kbComposing) processKbLive(); });
+kbLive.addEventListener("compositionstart", function(){ kbComposing = true; });
+kbLive.addEventListener("compositionend", function(){ kbComposing = false; processKbLive(); });
+kbLive.addEventListener("keydown", function(e){
+  /* Borrar con el espejo vacío: no hay input que valga, se manda directo. */
+  if ((e.key === "Backspace" || e.keyCode === 8) &&
+      (kbLive.value === "" || kbLive.selectionStart === 0)) {
+    e.preventDefault();
+    sendKbEdit({del: 1, text: ""});
+  }
+});
+kbLive.addEventListener("click", function(){
+  /* El cursor siempre al final: el espejo se edita por el final. */
+  var n = kbLive.value.length;
+  try { kbLive.setSelectionRange(n, n); } catch (err) {}
+});
+
+/* Pantalla completa solo si el navegador lo permite */
+var fsBtn = document.getElementById("fsBtn");
+if (document.documentElement.requestFullscreen) {
+  fsBtn.style.display = "";
+  fsBtn.addEventListener("click", function(){
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen().catch(function(){});
+  });
+}
+
+/* Sensibilidad */
+var sens = document.getElementById("sens");
+sens.addEventListener("input", function(){
+  document.getElementById("sensVal").textContent = Number(sens.value).toFixed(1) + "×";
+});
+
+/* ---- Touchpad ---- */
+var pad = document.getElementById("pad");
+var finger = document.getElementById("finger");
+var pointers = new Map();
+var startX = 0, startY = 0, startT = 0, movedDist = 0, lastX = 0, lastY = 0;
+var dragging = false, longTimer = null, tapTimer = null, lastTapT = 0;
+var scrollAcc = {dx:0, dy:0}, scrollLast = null, scrollTimer = null, lastScrollSend = 0;
+var twoFingerStartT = 0, twoFingerMoved = 0;
+var moveAcc = {dx:0, dy:0}, moveTimer = null, lastMoveSend = 0, lastMoveT = 0;
+var MOVE_THROTTLE_MS = 8;
+
+function round2(v) { return Math.round(v * 100) / 100; }
+
+/* Curva de aceleración suave: lento = preciso (ganancia 1), rápido = hasta
+   1,35× extra para cruzar la pantalla sin varios arrastres. Sin saltos:
+   la ganancia crece de forma continua con la velocidad del dedo (px/ms). */
+function accelGain(speedPxMs) {
+  if (!(speedPxMs > 0.25)) return 1;
+  return 1 + 0.35 * (1 - Math.exp(-(speedPxMs - 0.25) / 0.55));
+}
+
+function flushMove() {
+  clearTimeout(moveTimer); moveTimer = null;
+  if (Math.abs(moveAcc.dx) < 0.01 && Math.abs(moveAcc.dy) < 0.01) {
+    moveAcc.dx = 0; moveAcc.dy = 0; return;
+  }
+  /* Si el socket va cargado, coalesce un poco más en vez de encolar
+     movimientos viejos que llegarían tarde (se acumulan, no se pierden). */
+  if (ws && ws.bufferedAmount > 16384) {
+    moveTimer = setTimeout(flushMove, 16);
+    return;
+  }
+  cmd("move", {dx: round2(moveAcc.dx), dy: round2(moveAcc.dy)});
+  moveAcc.dx = 0; moveAcc.dy = 0;
+  lastMoveSend = Date.now();
+}
+function queueMove(dx, dy) {
+  moveAcc.dx += dx; moveAcc.dy += dy;
+  var wait = MOVE_THROTTLE_MS - (Date.now() - lastMoveSend);
+  if (wait <= 0) flushMove();
+  else if (!moveTimer) moveTimer = setTimeout(flushMove, wait);
+}
+function flushScroll() {
+  clearTimeout(scrollTimer); scrollTimer = null;
+  if (Math.abs(scrollAcc.dx) < 0.01 && Math.abs(scrollAcc.dy) < 0.01) {
+    scrollAcc.dx = 0; scrollAcc.dy = 0; return;
+  }
+  cmd("scroll", {dx: round2(scrollAcc.dx), dy: round2(scrollAcc.dy)});
+  scrollAcc.dx = 0; scrollAcc.dy = 0;
+  lastScrollSend = Date.now();
+}
+function queueScroll(dx, dy) {
+  scrollAcc.dx += dx; scrollAcc.dy += dy;
+  var wait = MOVE_THROTTLE_MS - (Date.now() - lastScrollSend);
+  if (wait <= 0) flushScroll();
+  else if (!scrollTimer) scrollTimer = setTimeout(flushScroll, wait);
+}
+function showFinger(x, y) {
+  var r = pad.getBoundingClientRect();
+  finger.style.display = "block";
+  finger.style.left = (x - r.left) + "px";
+  finger.style.top = (y - r.top) + "px";
+}
+function endDrag(sendIt) {
+  clearTimeout(longTimer);
+  if (dragging) {
+    dragging = false;
+    pad.classList.remove("dragging");
+    if (sendIt) cmd("drag_end");
+  }
+}
+
+pad.addEventListener("pointerdown", function(e) {
+  e.preventDefault();
+  try { pad.setPointerCapture(e.pointerId); } catch (err) {}
+  pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (pointers.size === 1) {
+    startX = lastX = e.clientX; startY = lastY = e.clientY;
+    startT = Date.now(); movedDist = 0; scrollLast = null;
+    lastMoveT = e.timeStamp || Date.now();
+    showFinger(e.clientX, e.clientY);
+    clearTimeout(longTimer);
+    longTimer = setTimeout(function(){
+      if (pointers.size === 1 && movedDist < 12 && !dragging) {
+        dragging = true;
+        pad.classList.add("dragging");
+        flushMove();
+        cmd("drag_start");
+        toast("Agarrando en el PC: mueve y suelta");
+      }
+    }, 400);
+  } else if (pointers.size === 2) {
+    clearTimeout(longTimer);
+    if (dragging) { flushMove(); endDrag(true); }
+    var pts = Array.from(pointers.values());
+    scrollLast = {x:(pts[0].x + pts[1].x) / 2, y:(pts[0].y + pts[1].y) / 2};
+    scrollAcc = {dx:0, dy:0};
+    twoFingerStartT = Date.now(); twoFingerMoved = 0;
+  }
+});
+pad.addEventListener("pointermove", function(e) {
+  if (!pointers.has(e.pointerId)) return;
+  e.preventDefault();
+  pointers.set(e.pointerId, {x:e.clientX, y:e.clientY});
+  if (pointers.size === 1) {
+    /* Puntos intermedios que el navegador coalesce entre frames: sin esto
+       se pierden tramos del recorrido y el cursor va a tirones. Safari sin
+       getCoalescedEvents cae al evento normal. */
+    var evs = (typeof e.getCoalescedEvents === "function") ? e.getCoalescedEvents() : null;
+    if (!evs || !evs.length) evs = [e];
+    var dx = 0, dy = 0;
+    for (var i = 0; i < evs.length; i++) {
+      dx += evs[i].clientX - lastX;
+      dy += evs[i].clientY - lastY;
+      lastX = evs[i].clientX; lastY = evs[i].clientY;
+    }
+    movedDist += Math.abs(dx) + Math.abs(dy);
+    showFinger(e.clientX, e.clientY);
+    var nowT = e.timeStamp || Date.now();
+    var dt = nowT - lastMoveT;
+    lastMoveT = nowT;
+    var speed = (dt > 0 && dt < 200) ? Math.hypot(dx, dy) / dt : 0;
+    var s = Number(sens.value) * accelGain(speed);
+    if (dx || dy) queueMove(dx * s, dy * s);
+  } else if (pointers.size === 2) {
+    var pts = Array.from(pointers.values());
+    var mid = {x:(pts[0].x + pts[1].x) / 2, y:(pts[0].y + pts[1].y) / 2};
+    if (scrollLast !== null) {
+      var sdx = mid.x - scrollLast.x, sdy = mid.y - scrollLast.y;
+      twoFingerMoved += Math.abs(sdx) + Math.abs(sdy);
+      queueScroll(sdx, sdy);
+    }
+    scrollLast = mid;
+  }
+});
+function pointerUp(e) {
+  if (!pointers.has(e.pointerId)) return;
+  var wasTwo = pointers.size === 2;
+  pointers.delete(e.pointerId);
+  if (wasTwo) {
+    flushScroll();
+    /* Toque rápido con 2 dedos sin desplazar = clic derecho */
+    if (Date.now() - twoFingerStartT < 300 && twoFingerMoved < 12) {
+      cmd("right_click");
+      movedDist = 999;
+    }
+  }
+  if (pointers.size === 0) {
+    finger.style.display = "none";
+    clearTimeout(longTimer);
+    flushMove(); /* la posición final llega antes que el clic/drag_end */
+    var dt = Date.now() - startT;
+    if (dragging) {
+      endDrag(true);
+    } else if (dt < 280 && movedDist < 12) {
+      var now = Date.now();
+      if (now - lastTapT < 380) {
+        clearTimeout(tapTimer);
+        lastTapT = 0;
+        cmd("double_click");
+      } else {
+        lastTapT = now;
+        clearTimeout(tapTimer);
+        tapTimer = setTimeout(function(){ cmd("click"); }, 300);
+      }
+    }
+    scrollLast = null;
+  } else if (pointers.size === 1) {
+    var p = Array.from(pointers.values())[0];
+    lastX = p.x; lastY = p.y; scrollLast = null;
+    movedDist = 999; // evita clic al soltar tras scroll
+  }
+}
+pad.addEventListener("pointerup", pointerUp);
+pad.addEventListener("pointercancel", function(e){
+  pointers.delete(e.pointerId);
+  finger.style.display = "none";
+  flushMove();
+  endDrag(true);
+});
+pad.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+document.addEventListener("gesturestart", function(e){ e.preventDefault(); });
+document.addEventListener("dblclick", function(e){ e.preventDefault(); });
+
+connect();
+</script>
+</body>
+</html>

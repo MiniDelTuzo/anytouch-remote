@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AnyTouch Remote — Control</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", system-ui, sans-serif; background:#0b1220; color:#e8eef7;
+         min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; }
+  .card { background:#0f1b30; border:1px solid #1e3a5f; border-radius:24px; padding:28px 36px;
+          text-align:center; max-width:520px; width:100%; box-shadow:0 20px 60px rgba(0,0,0,.5); }
+  h1 { margin:0 0 4px; font-size:30px; } h1 span { color:#38bdf8; }
+  .sub { color:#94a3b8; margin:0 0 18px; font-size:15px; line-height:1.5; }
+  #status { display:inline-block; font-weight:800; font-size:14px; padding:7px 16px; border-radius:999px;
+            background:#1e293b; color:#fbbf24; margin-bottom:16px; }
+  #status.ok { background:#052e22; color:#34d399; }
+  #qr { width:260px; height:260px; background:#fff; border-radius:18px; padding:12px; }
+  .url { font-size:21px; font-weight:800; margin:16px 0 2px; word-break:break-all; }
+  .pinLabel { color:#94a3b8; font-size:13px; margin-top:14px; }
+  .pin { font-size:46px; font-weight:900; letter-spacing:12px; margin:2px 0 6px; }
+  .alts { color:#7d90ad; font-size:13px; line-height:1.7; }
+  .alts a { color:#38bdf8; cursor:pointer; text-decoration:underline; }
+  button { margin-top:20px; width:100%; padding:15px; font-size:17px; font-weight:800; border:0;
+           border-radius:14px; background:#be123c; color:#fff; cursor:pointer; }
+  button:hover { background:#9f1239; }
+  .foot { color:#64748b; font-size:13px; margin-top:14px; line-height:1.5; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>AnyTouch <span>Remote</span></h1>
+  <p class="sub">Escanea el QR con la cámara del iPhone, escribe el PIN en Safari<br>y controla este PC como un touchpad.</p>
+  <div id="status">● Esperando al iPhone…</div><br>
+  <img id="qr" alt="QR para el iPhone">
+  <div class="url" id="url">…</div>
+  <div class="pinLabel">PIN para el panel (no va en el QR)</div>
+  <div class="pin" id="pin">······</div>
+  <div class="alts" id="alts"></div>
+  <button id="quit">Salir y parar AnyTouch Remote</button>
+  <p class="foot">Al salir se apaga todo y no queda nada en segundo plano.<br>
+  Si cierras esta página sin salir, el programa sigue en marcha:<br>
+  para pararlo, cierra su ventana negra o vuelve a abrir AnyTouch-Remote-PC.</p>
+</div>
+<script>
+"use strict";
+var currentIp = null;
+function setIp(ip, url) {
+  currentIp = ip;
+  document.getElementById("url").textContent = url;
+  document.getElementById("qr").src = "/api/qr.png?ip=" + encodeURIComponent(ip) + "&t=" + Date.now();
+}
+function refresh() {
+  fetch("/api/status").then(function(r){ return r.json(); }).then(function(s){
+    document.getElementById("pin").textContent = s.pin;
+    var st = document.getElementById("status");
+    if (s.connected) { st.textContent = "● iPhone conectado"; st.className = "ok"; }
+    else { st.textContent = "● Esperando al iPhone…"; st.className = ""; }
+    if (s.urls.length && !currentIp) {
+      var u = new URL(s.urls[0]);
+      setIp(u.hostname, s.urls[0]);
+    }
+    var alts = document.getElementById("alts");
+    if (s.urls.length > 1) {
+      alts.innerHTML = "Si el QR no conecta, prueba otra dirección:<br>" +
+        s.urls.map(function(u){
+          var h = new URL(u).hostname;
+          return '<a data-ip="' + h + '" data-url="' + u + '">' + u + "</a>";
+        }).join("<br>");
+      alts.querySelectorAll("a").forEach(function(a){
+        a.addEventListener("click", function(){ setIp(a.getAttribute("data-ip"), a.getAttribute("data-url")); });
+      });
+    } else if (!s.urls.length) {
+      document.getElementById("url").textContent = "Sin red local: conecta el PC a la Wi-Fi";
+    }
+  }).catch(function(){
+    document.getElementById("status").textContent = "● AnyTouch Remote parado";
+  });
+}
+document.getElementById("quit").addEventListener("click", function(){
+  fetch("/api/quit", {method:"POST"}).then(function(){
+    document.body.innerHTML = '<div class="card"><h1>AnyTouch <span>Remote</span></h1>' +
+      '<p class="sub">Parado. Ya no se puede controlar el PC desde el iPhone.<br>' +
+      'Para volver a usarlo, abre AnyTouch-Remote-PC otra vez.</p></div>';
+  });
+});
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>
